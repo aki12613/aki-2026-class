@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ラストライト | 浮遊島サバイバル</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --ink: #eaf5ee;
+      --muted: #9db4a8;
+      --lime: #d3f36b;
+      --coral: #ff765f;
+      --panel: rgba(15, 29, 28, .9);
+      --line: rgba(221, 243, 224, .18);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: #101a1b;
+      font-family: 'Noto Sans JP', sans-serif;
+      overflow: hidden;
+    }
+
+    .game-shell {
+      width: min(100vw, 1440px);
+      height: 100vh;
+      min-height: 520px;
+      margin: auto;
+      display: grid;
+      grid-template-rows: 68px minmax(0, 1fr) 52px;
+      background: #172625;
+      border-inline: 1px solid rgba(255,255,255,.08);
+    }
+
+    header, footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 24px;
+      background: #111d1d;
+    }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      background: var(--lime); color: #17231b; font: 800 20px 'Barlow Condensed', sans-serif;
+      clip-path: polygon(50% 0, 100% 20%, 86% 100%, 15% 88%, 0 25%);
+    }
+    .brand-name { font: 700 20px 'Barlow Condensed', sans-serif; letter-spacing: 1px; white-space: nowrap; }
+    .brand-name span { color: var(--lime); }
+    .match-state { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+    .header-right { display: flex; align-items: center; gap: 20px; font-size: 12px; }
+    .counter { color: var(--muted); }
+    .counter strong { color: var(--ink); font: 700 20px 'Barlow Condensed', sans-serif; margin-right: 5px; }
+    .phase { padding: 7px 10px; border: 1px solid var(--line); color: var(--lime); font: 600 12px 'Barlow Condensed', sans-serif; letter-spacing: 1px; }
+
+    .play-area { min-height: 0; position: relative; overflow: hidden; background: #172625; }
+    canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .hud { position: absolute; z-index: 2; pointer-events: none; }
+    .hud-top-left { top: 18px; left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .hud-panel { background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(7px); }
+    .zone-card { width: 190px; padding: 11px 13px; }
+    .eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+    .zone-main { display: flex; align-items: center; justify-content: space-between; margin-top: 5px; font: 700 21px 'Barlow Condensed', sans-serif; }
+    .zone-main span:last-child { color: var(--lime); }
+    .zone-track { height: 3px; margin-top: 9px; background: #32423b; overflow: hidden; }
+    .zone-track i { display: block; height: 100%; width: 100%; background: var(--lime); transform-origin: left; }
+    .feed { width: 190px; min-height: 41px; padding: 9px 11px; color: #c3d1c8; font-size: 10px; line-height: 1.5; }
+
+    .hud-top-right { top: 18px; right: 20px; display: flex; gap: 9px; }
+    .mini-map { width: 148px; height: 118px; position: relative; overflow: hidden; background: #263a36; border: 1px solid rgba(228,245,219,.4); box-shadow: 0 8px 26px #0b1212aa; }
+    .mini-map canvas { width: 100%; height: 100%; }
+    .map-label { position: absolute; left: 8px; top: 7px; font: 700 10px 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-shadow: 0 1px 5px #000; }
+    .hud-bottom-left { left: 20px; bottom: 18px; display: flex; align-items: end; gap: 8px; }
+    .health-box { width: 220px; padding: 10px 12px; }
+    .health-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 10px; color: var(--muted); }
+    .health-head strong { color: var(--ink); font: 700 17px 'Barlow Condensed', sans-serif; }
+    .health-track { display: flex; gap: 3px; margin-top: 7px; }
+    .health-track i { height: 7px; flex: 1; background: #3a4d44; }
+    .health-track i.on { background: var(--lime); }
+    .shield-track i.on { background: #7de1d6; }
+    .weapon-box { height: 58px; min-width: 90px; padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between; }
+    .weapon-box strong { font: 700 16px 'Barlow Condensed', sans-serif; color: #fff; }
+    .weapon-box span { color: var(--muted); font-size: 10px; }
+
+    .overlay { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(9,17,17,.42); backdrop-filter: blur(3px); }
+    .dialog { width: min(420px, calc(100vw - 32px)); padding: 28px; background: rgba(16,29,28,.96); border: 1px solid rgba(221,243,224,.28); box-shadow: 0 24px 80px #0008; animation: enter .35s ease-out both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .dialog-kicker { color: var(--lime); font: 700 12px 'Barlow Condensed', sans-serif; letter-spacing: 2px; }
+    h1 { margin: 8px 0 4px; font: 800 48px/.95 'Barlow Condensed', sans-serif; letter-spacing: 0; }
+    h1 span { color: var(--lime); }
+    .dialog p { margin: 12px 0 20px; color: #b6c8bd; font-size: 13px; line-height: 1.8; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 18px; }
+    .fact { border-left: 2px solid #536a56; padding: 5px 8px; background: #1c302c; }
+    .fact strong { display: block; font: 700 18px 'Barlow Condensed', sans-serif; }
+    .fact span { color: var(--muted); font-size: 9px; }
+    button { font: inherit; }
+    .start-button { width: 100%; border: 0; padding: 13px 15px; background: var(--lime); color: #16231b; font-weight: 900; cursor: pointer; transition: background .15s, transform .15s; }
+    .start-button:hover { background: #e3ff8e; transform: translateY(-2px); }
+    .dialog small { display: block; color: #82998d; font-size: 10px; text-align: center; margin-top: 12px; }
+    .toast { position: absolute; z-index: 3; left: 50%; top: 25%; transform: translateX(-50%); color: var(--lime); font: 700 16px 'Barlow Condensed', sans-serif; letter-spacing: 1px; text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 680px) {
+      .game-shell { grid-template-rows: 58px minmax(0, 1fr) 44px; min-height: 430px; }
+      header, footer { padding-inline: 12px; }
+      .brand-mark { width: 30px; height: 30px; }
+      .brand-name { font-size: 17px; }
+      .match-state { display: none; }
+      .header-right { gap: 10px; }
+      .phase { padding: 6px; font-size: 10px; }
+      .hud-top-left { left: 9px; top: 9px; gap: 5px; }
+      .zone-card { width: 144px; padding: 8px; }
+      .zone-main { font-size: 17px; }
+      .feed { width: 144px; min-height: 34px; padding: 6px 8px; font-size: 9px; }
+      .hud-top-right { top: 9px; right: 9px; }
+      .mini-map { width: 100px; height: 86px; }
+      .hud-bottom-left { left: 9px; bottom: 9px; gap: 5px; }
+      .health-box { width: 155px; padding: 8px; }
+      .weapon-box { height: 53px; min-width: 70px; padding: 7px; }
+      footer { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div class="brand-name">LAST<span>LIGHT</span></div>
+        <div class="match-state"><i class="live-dot"></i> 浮遊島サバイバル</div>
+      </div>
+      <div class="header-right">
+        <div class="counter"><strong id="aliveCount">13</strong>生存</div>
+        <div class="phase" id="phaseLabel">PHASE 01</div>
+      </div>
+    </header>
+
+    <section class="play-area" aria-label="ゲーム画面">
+      <canvas id="gameCanvas" aria-label="見下ろし型サバイバルゲーム"></canvas>
+      <div class="hud hud-top-left">
+        <div class="hud-panel zone-card">
+          <div class="eyebrow">次のエリア縮小まで</div>
+          <div class="zone-main"><span id="timerText">00:24</span><span id="zoneStatus">安全</span></div>
+          <div class="zone-track"><i id="zoneProgress"></i></div>
+        </div>
+        <div class="hud-panel feed" id="feedText">風向きが変わった。中央へ移動しよう。</div>
+      </div>
+      <div class="hud hud-top-right">
+        <div class="mini-map"><canvas id="mapCanvas"></canvas><span class="map-label">ISLAND / 04</span></div>
+      </div>
+      <div class="hud hud-bottom-left">
+        <div class="hud-panel health-box">
+          <div class="health-head"><span>VITAL</span><strong id="healthText">100</strong></div>
+          <div class="health-track" id="healthBar"></div>
+          <div class="health-head" style="margin-top:7px"><span>SHIELD</span><strong id="shieldText">50</strong></div>
+          <div class="health-track shield-track" id="shieldBar"></div>
+        </div>
+        <div class="hud-panel weapon-box"><span>装備</span><strong>パルスブラスター</strong></div>
+        <div class="hud-panel weapon-box"><span>弾薬</span><strong id="ammoText">∞</strong></div>
+      </div>
+      <div class="toast" id="toast">エリア外！中央へ戻れ</div>
+      <div class="overlay" id="overlay">
+        <section class="dialog">
+          <div class="dialog-kicker">FLOATING ISLANDS / SURVIVE</div>
+          <h1>LAST<span>LIGHT</span></h1>
+          <p>崩れゆく浮遊島で、最後まで生き残れ。島の端は少しずつ消えていく。装備を拾い、縮小する安全エリアを読み、最後の一人を目指そう。</p>
+          <div class="facts">
+            <div class="fact"><strong>12</strong><span>ライバル</span></div>
+            <div class="fact"><strong>1</strong><span>生存者が勝利</span></div>
+            <div class="fact"><strong>2D</strong><span>トップダウン</span></div>
+          </div>
+          <button class="start-button" id="startButton">島に降り立つ　→</button>
+          <small>WASD / 矢印キーで移動 ・ マウスで照準 ・ クリックで射撃</small>
+        </section>
+      </div>
+    </section>
+
+    <footer><span>WASD / ↑↓←→ 移動　 ・　 マウス照準　 ・　クリック / Space 射撃</span><span>PROTOTYPE 01</span></footer>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const mapCanvas = document.getElementById('mapCanvas');
+      const mapCtx = mapCanvas.getContext('2d');
+      const playArea = document.querySelector('.play-area');
+      const overlay = document.getElementById('overlay');
+      const startButton = document.getElementById('startButton');
+      const world = { width: 1800, height: 1200 };
+      const keys = new Set();
+      const pointer = { x: 0, y: 0, down: false };
+      const camera = { x: 0, y: 0 };
+      const zone = { x: 900, y: 600, radius: 520, startRadius: 520, phase: 1, timer: 24, shrinking: false };
+      const player = { x: 900, y: 600, radius: 13, health: 100, shield: 50, speed: 245, angle: 0, fireCooldown: 0, damageFlash: 0 };
+      let enemies = [];
+      let bullets = [];
+      let loot = [];
+      let particles = [];
+      let running = false;
+      let lastTime = 0;
+      let elapsed = 0;
+      let toastUntil = 0;
+      let messageUntil = 0;
+      let gameOver = false;
+
+      const colors = { ground: '#405d49', deep: '#2c443a', light: '#719260', water: '#203738', lime: '#d3f36b', coral: '#ff765f' };
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+      function resize() {
+        const rect = playArea.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mapCanvas.width = Math.round(mapCanvas.clientWidth * dpr);
+        mapCanvas.height = Math.round(mapCanvas.clientHeight * dpr);
+        mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function makeWorld() {
+        enemies = [];
+        bullets = [];
+        particles = [];
+        loot = [];
+        elapsed = 0;
+        gameOver = false;
+        Object.assign(zone, { x: 900, y: 600, radius: 520, startRadius: 520, phase: 1, timer: 24, shrinking: false });
+        Object.assign(player, { x: 900, y: 600, health: 100, shield: 50, angle: 0, fireCooldown: 0, damageFlash: 0 });
+
+        for (let i = 0; i < 12; i++) {
+          let x, y;
+          do { x = rand(140, world.width - 140); y = rand(120, world.height - 120); }
+          while (Math.hypot(x - player.x, y - player.y) < 280);
+          enemies.push({ x, y, radius: 12, health: 60, speed: rand(90, 130), angle: rand(0, Math.PI * 2), fireCooldown: rand(.4, 2), wander: rand(.5, 2), alive: true, color: ['#ff826d', '#fbab6e', '#e87991', '#efa65e'][i % 4] });
+        }
+        for (let i = 0; i < 17; i++) {
+          loot.push({ x: rand(100, world.width - 100), y: rand(100, world.height - 100), radius: 9, type: i % 3 === 0 ? 'shield' : 'health', collected: false, pulse: rand(0, 6) });
+        }
+      }
+
+      function worldToScreen(x, y) {
+        return { x: x - camera.x, y: y - camera.y };
+      }
+
+      function drawIsland(w, h) {
+        ctx.fillStyle = colors.water;
+        ctx.fillRect(0, 0, w, h);
+        const offset = (elapsed * 5) % 46;
+        ctx.strokeStyle = 'rgba(137, 195, 175, .09)';
+        ctx.lineWidth = 1;
+        for (let y = -40 + offset; y < h + 40; y += 46) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.bezierCurveTo(w * .3, y + 12, w * .65, y - 10, w, y + 4);
+          ctx.stroke();
+        }
+
+        const island = worldToScreen(0, 0);
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(island.x, island.y, world.width, world.height, 52);
+        ctx.clip();
+        ctx.fillStyle = colors.ground;
+        ctx.fillRect(island.x, island.y, world.width, world.height);
+
+        ctx.strokeStyle = 'rgba(202, 228, 172, .1)';
+        ctx.lineWidth = 1;
+        for (let x = -world.height; x < world.width + world.height; x += 74) {
+          ctx.beginPath();
+          ctx.moveTo(island.x + x, island.y);
+          ctx.lineTo(island.x + x - world.height * .25, island.y + world.height);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 90; i++) {
+          const x = (i * 197 + 41) % world.width;
+          const y = (i * 131 + 67) % world.height;
+          const sx = x - camera.x, sy = y - camera.y;
+          if (sx < -30 || sy < -30 || sx > w + 30 || sy > h + 30) continue;
+          const radius = 8 + (i % 4) * 3;
+          ctx.fillStyle = i % 3 === 0 ? '#58764f' : '#49694b';
+          ctx.beginPath(); ctx.arc(sx, sy, radius, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(188, 206, 126, .12)';
+          ctx.beginPath(); ctx.arc(sx - 3, sy - 4, radius * .55, 0, Math.PI * 2); ctx.fill();
+        }
+        drawStructures();
+        ctx.restore();
+
+        ctx.strokeStyle = '#87a779';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.roundRect(island.x, island.y, world.width, world.height, 52);
+        ctx.stroke();
+      }
+
+      function drawStructures() {
+        const buildings = [
+          [290, 240, 178, 126], [716, 172, 142, 106], [1210, 250, 226, 145],
+          [410, 720, 205, 152], [915, 835, 164, 120], [1315, 745, 172, 190],
+          [820, 470, 128, 82], [1080, 540, 142, 96]
+        ];
+        for (let i = 0; i < buildings.length; i++) {
+          const [x, y, width, height] = buildings[i];
+          const sx = x - camera.x, sy = y - camera.y;
+          ctx.fillStyle = 'rgba(15, 28, 26, .24)';
+          ctx.fillRect(sx + 8, sy + 10, width, height);
+          ctx.fillStyle = i % 2 ? '#9a9b78' : '#b0a982';
+          ctx.fillRect(sx, sy, width, height);
+          ctx.fillStyle = '#657d69';
+          ctx.fillRect(sx, sy, width, 9);
+          ctx.fillStyle = 'rgba(43, 62, 51, .55)';
+          for (let wx = sx + 15; wx < sx + width - 8; wx += 28) {
+            for (let wy = sy + 22; wy < sy + height - 8; wy += 28) ctx.fillRect(wx, wy, 11, 9);
+          }
+          ctx.fillStyle = '#d4cda5';
+          ctx.fillRect(sx + width * .45, sy + height - 20, 17, 20);
+        }
+        for (let i = 0; i < 6; i++) {
+          const x = 170 + i * 278 - camera.x;
+          const y = 590 + Math.sin(i * 2) * 40 - camera.y;
+          ctx.fillStyle = '#d1d0a6';
+          ctx.fillRect(x, y, 72, 10);
+          ctx.fillStyle = '#4b5c4a';
+          ctx.fillRect(x + 7, y + 10, 5, 25);
+          ctx.fillRect(x + 60, y + 10, 5, 25);
+        }
+      }
+
+      function drawZone(w, h) {
+        const z = worldToScreen(zone.x, zone.y);
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 17, 23, .42)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath(); ctx.arc(z.x, z.y, zone.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(z.x, z.y, zone.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = zone.shrinking ? 'rgba(255, 118, 95, .95)' : 'rgba(211, 243, 107, .8)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 7]); ctx.stroke(); ctx.setLineDash([]);
+        if (zone.shrinking) {
+          ctx.beginPath(); ctx.arc(z.x, z.y, zone.radius + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 118, 95, .18)'; ctx.lineWidth = 10; ctx.stroke();
+        }
+      }
+
+      function drawLoot() {
+        for (const item of loot) {
+          if (item.collected) continue;
+          const p = worldToScreen(item.x, item.y);
+          const pulse = Math.sin(elapsed * 4 + item.pulse) * 2;
+          ctx.fillStyle = item.type === 'shield' ? '#7de1d6' : colors.lime;
+          ctx.globalAlpha = .25;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 13 + pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-6, -6, 12, 12);
+          ctx.fillStyle = '#1c332d'; ctx.fillRect(-2, -2, 4, 4);
+          ctx.restore();
+        }
+      }
+
+      function drawActor(actor, isPlayer) {
+        const p = worldToScreen(actor.x, actor.y);
+        ctx.save();
+        if (actor.damageFlash > 0) ctx.globalAlpha = .55 + Math.sin(elapsed * 45) * .35;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(actor.angle);
+        ctx.fillStyle = 'rgba(8, 15, 13, .3)';
+        ctx.beginPath(); ctx.ellipse(2, 6, actor.radius + 3, actor.radius + 1, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isPlayer ? '#d3f36b' : actor.color;
+        ctx.beginPath(); ctx.arc(0, 0, actor.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isPlayer ? '#f0ffd0' : '#ffe4d7';
+        ctx.beginPath(); ctx.arc(-3, -4, actor.radius * .43, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#263a31';
+        ctx.fillRect(4, -4, actor.radius + 12, 8);
+        ctx.fillStyle = '#dae2c5';
+        ctx.fillRect(12, -2, 7, 4);
+        ctx.restore();
+        if (!isPlayer) {
+          ctx.fillStyle = 'rgba(8,17,15,.7)'; ctx.fillRect(p.x - 15, p.y - 22, 30, 3);
+          ctx.fillStyle = '#ff9274'; ctx.fillRect(p.x - 15, p.y - 22, 30 * Math.max(0, actor.health / 60), 3);
+        } else if (player.shield > 0) {
+          ctx.beginPath(); ctx.arc(p.x, p.y, actor.radius + 5, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(125,225,214,.55)'; ctx.lineWidth = 2; ctx.stroke();
+        }
+      }
+
+      function drawBullets() {
+        for (const bullet of bullets) {
+          const p = worldToScreen(bullet.x, bullet.y);
+          ctx.fillStyle = bullet.owner === 'player' ? '#e5ff9b' : '#ff9878';
+          ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(p.x, p.y, bullet.owner === 'player' ? 4 : 3, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      function drawParticles() {
+        for (const particle of particles) {
+          const p = worldToScreen(particle.x, particle.y);
+          ctx.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+          ctx.fillStyle = particle.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, particle.size, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawMap() {
+        const w = mapCanvas.clientWidth, h = mapCanvas.clientHeight;
+        mapCtx.clearRect(0, 0, w, h);
+        mapCtx.fillStyle = '#324b3f'; mapCtx.fillRect(0, 0, w, h);
+        mapCtx.strokeStyle = 'rgba(211,243,107,.8)'; mapCtx.lineWidth = 1.5;
+        mapCtx.beginPath(); mapCtx.arc(zone.x / world.width * w, zone.y / world.height * h, zone.radius / world.width * w, 0, Math.PI * 2); mapCtx.stroke();
+        mapCtx.fillStyle = '#ff8b76';
+        for (const enemy of enemies) if (enemy.alive) {
+          mapCtx.beginPath(); mapCtx.arc(enemy.x / world.width * w, enemy.y / world.height * h, 2, 0, Math.PI * 2); mapCtx.fill();
+        }
+        mapCtx.fillStyle = colors.lime;
+        mapCtx.beginPath(); mapCtx.arc(player.x / world.width * w, player.y / world.height * h, 3.5, 0, Math.PI * 2); mapCtx.fill();
+      }
+
+      function spawnBullet(x, y, angle, owner, damage, speed) {
+        bullets.push({ x: x + Math.cos(angle) * 20, y: y + Math.sin(angle) * 20, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, owner, damage, life: 1.6 });
+      }
+
+      function burst(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const angle = rand(0, Math.PI * 2), speed = rand(35, 130);
+          particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: rand(.2, .55), maxLife: .55, size: rand(2, 4), color });
+        }
+      }
+
+      function shoot() {
+        if (player.fireCooldown > 0 || !running || gameOver) return;
+        player.fireCooldown = .22;
+        spawnBullet(player.x, player.y, player.angle, 'player', 28, 720);
+        burst(player.x + Math.cos(player.angle) * 22, player.y + Math.sin(player.angle) * 22, '#e3ff91', 2);
+      }
+
+      function damagePlayer(amount) {
+        let remaining = amount;
+        const absorbed = Math.min(player.shield, remaining);
+        player.shield -= absorbed; remaining -= absorbed;
+        player.health = Math.max(0, player.health - remaining);
+        player.damageFlash = .18;
+        updateBars();
+        if (player.health <= 0) finish(false);
+      }
+
+      function updateBars() {
+        document.getElementById('healthText').textContent = Math.ceil(player.health);
+        document.getElementById('shieldText').textContent = Math.ceil(player.shield);
+        const healthBar = document.getElementById('healthBar');
+        const shieldBar = document.getElementById('shieldBar');
+        healthBar.innerHTML = '';
+        shieldBar.innerHTML = '';
+        for (let i = 0; i < 10; i++) {
+          const healthSegment = document.createElement('i');
+          const shieldSegment = document.createElement('i');
+          if (player.health > i * 10) healthSegment.className = 'on';
+          if (player.shield > i * 5) shieldSegment.className = 'on';
+          healthBar.append(healthSegment); shieldBar.append(shieldSegment);
+        }
+      }
+
+      function setMessage(text, duration = 2) {
+        const feed = document.getElementById('feedText');
+        feed.textContent = text;
+        messageUntil = elapsed + duration;
+      }
+
+      function update(dt) {
+        elapsed += dt;
+        player.fireCooldown = Math.max(0, player.fireCooldown - dt);
+        player.damageFlash = Math.max(0, player.damageFlash - dt);
+
+        let dx = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+        let dy = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0);
+        const magnitude = Math.hypot(dx, dy) || 1;
+        player.x = clamp(player.x + dx / magnitude * player.speed * dt, 28, world.width - 28);
+        player.y = clamp(player.y + dy / magnitude * player.speed * dt, 28, world.height - 28);
+        player.angle = Math.atan2(pointer.y + camera.y - player.y, pointer.x + camera.x - player.x);
+        if (pointer.down || keys.has(' ')) shoot();
+
+        zone.timer -= dt;
+        if (zone.timer <= 0 && !zone.shrinking && zone.phase < 5) {
+          zone.shrinking = true;
+          zone.startRadius = zone.radius;
+          zone.timer = 13;
+          zone.phase++;
+          const maxOffset = Math.max(0, zone.radius * .28);
+          zone.x = clamp(zone.x + rand(-maxOffset, maxOffset), zone.radius * .42, world.width - zone.radius * .42);
+          zone.y = clamp(zone.y + rand(-maxOffset, maxOffset), zone.radius * .42, world.height - zone.radius * .42);
+          setMessage('島が崩れ始めた。安全エリアへ急げ！', 3);
+        }
+        if (zone.shrinking) {
+          zone.radius = Math.max(130, zone.radius - 19 * dt);
+          if (zone.radius <= Math.max(130, zone.startRadius - 240)) {
+            zone.shrinking = false;
+            zone.timer = zone.phase < 5 ? 19 : 0;
+          }
+        }
+        const outside = Math.hypot(player.x - zone.x, player.y - zone.y) > zone.radius;
+        if (outside) {
+          const damage = 8 * dt;
+          damagePlayer(damage);
+          toastUntil = elapsed + .3;
+        }
+
+        for (const enemy of enemies) {
+          if (!enemy.alive) continue;
+          enemy.fireCooldown -= dt;
+          enemy.wander -= dt;
+          const d = distance(enemy, player);
+          const inZone = Math.hypot(enemy.x - zone.x, enemy.y - zone.y) < zone.radius - 15;
+          if (!inZone) {
+            enemy.angle = Math.atan2(zone.y - enemy.y, zone.x - enemy.x);
+          } else if (d < 430) {
+            enemy.angle = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+            if (d > 180) {
+              enemy.x += Math.cos(enemy.angle) * enemy.speed * .63 * dt;
+              enemy.y += Math.sin(enemy.angle) * enemy.speed * .63 * dt;
+            } else if (d < 115) {
+              enemy.x -= Math.cos(enemy.angle) * enemy.speed * .35 * dt;
+              enemy.y -= Math.sin(enemy.angle) * enemy.speed * .35 * dt;
+            }
+            if (enemy.fireCooldown <= 0 && d < 380) {
+              spawnBullet(enemy.x, enemy.y, enemy.angle + rand(-.15, .15), 'enemy', 8, 400);
+              enemy.fireCooldown = rand(.9, 1.5);
+            }
+          } else if (enemy.wander <= 0) {
+            enemy.angle += rand(-1.5, 1.5);
+            enemy.wander = rand(.5, 2);
+          }
+          if (d >= 430 && inZone) {
+            enemy.x += Math.cos(enemy.angle) * enemy.speed * .4 * dt;
+            enemy.y += Math.sin(enemy.angle) * enemy.speed * .4 * dt;
+          }
+          enemy.x = clamp(enemy.x, 25, world.width - 25);
+          enemy.y = clamp(enemy.y, 25, world.height - 25);
+          if (!inZone) enemy.health -= 5 * dt;
+          if (enemy.health <= 0) {
+            enemy.alive = false;
+            burst(enemy.x, enemy.y, enemy.color, 12);
+            setMessage('ライバルがエリアから脱落', 2);
+          }
+        }
+
+        for (const item of loot) {
+          item.pulse += dt;
+          if (item.collected || distance(item, player) > 25) continue;
+          item.collected = true;
+          if (item.type === 'shield') {
+            player.shield = Math.min(50, player.shield + 20);
+            setMessage('シールドを回復 +20', 1.8);
+          } else {
+            player.health = Math.min(100, player.health + 25);
+            setMessage('バイタルを回復 +25', 1.8);
+          }
+          updateBars();
+          burst(item.x, item.y, item.type === 'shield' ? '#7de1d6' : colors.lime, 7);
+        }
+
+        for (const bullet of bullets) {
+          bullet.x += bullet.vx * dt; bullet.y += bullet.vy * dt; bullet.life -= dt;
+          if (bullet.owner === 'player') {
+            for (const enemy of enemies) {
+              if (!enemy.alive || distance(bullet, enemy) > enemy.radius + 4) continue;
+              enemy.health -= bullet.damage;
+              bullet.life = 0;
+              burst(bullet.x, bullet.y, enemy.color, 4);
+              if (enemy.health <= 0) {
+                enemy.alive = false;
+                burst(enemy.x, enemy.y, enemy.color, 14);
+                setMessage('ライバルを撃破！', 2);
+              }
+              break;
+            }
+          } else if (distance(bullet, player) < player.radius + 4) {
+            bullet.life = 0;
+            damagePlayer(bullet.damage);
+            burst(bullet.x, bullet.y, '#ff9878', 3);
+          }
+        }
+        bullets = bullets.filter(b => b.life > 0 && b.x > 0 && b.y > 0 && b.x < world.width && b.y < world.height);
+        for (const particle of particles) {
+          particle.x += particle.vx * dt; particle.y += particle.vy * dt;
+          particle.vx *= .96; particle.vy *= .96; particle.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+        if (elapsed > messageUntil && Math.floor(elapsed) % 13 === 0) setMessage('物資を拾って、次の安全エリアを確認しよう。', 2);
+        if (enemies.filter(enemy => enemy.alive).length === 0) finish(true);
+        updateHUD();
+      }
+
+      function updateHUD() {
+        const alive = enemies.filter(enemy => enemy.alive).length + (player.health > 0 ? 1 : 0);
+        document.getElementById('aliveCount').textContent = alive;
+        document.getElementById('phaseLabel').textContent = `PHASE ${String(zone.phase).padStart(2, '0')}`;
+        document.getElementById('timerText').textContent = zone.shrinking ? '縮小中' : `00:${String(Math.ceil(zone.timer)).padStart(2, '0')}`;
+        document.getElementById('zoneStatus').textContent = zone.shrinking ? '移動！' : '安全';
+        document.getElementById('zoneProgress').style.transform = `scaleX(${zone.shrinking ? zone.radius / zone.startRadius : zone.timer / 24})`;
+        document.getElementById('toast').classList.toggle('show', elapsed < toastUntil);
+        if (elapsed > messageUntil) setMessage('風向きが変わった。中央へ移動しよう。', .1);
+      }
+
+      function render() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        camera.x = clamp(player.x - w / 2, 0, world.width - w);
+        camera.y = clamp(player.y - h / 2, 0, world.height - h);
+        drawIsland(w, h);
+        drawZone(w, h);
+        drawLoot();
+        drawParticles();
+        for (const enemy of enemies) if (enemy.alive) drawActor(enemy, false);
+        drawActor(player, true);
+        drawBullets();
+        drawMap();
+      }
+
+      function finish(won) {
+        if (gameOver) return;
+        gameOver = true;
+        running = false;
+        const title = won ? 'ISLAND <span>CLAIMED</span>' : 'LIGHTS <span>OUT</span>';
+        const kicker = won ? '最後の生存者' : 'サバイバル終了';
+        const summary = won ? '崩れゆく島を制した。見事な生還だ。' : '次は安全エリアを早めに確認してみよう。';
+        overlay.innerHTML = `<section class="dialog"><div class="dialog-kicker">${kicker}</div><h1>${title}</h1><p>${summary}</p><div class="facts"><div class="fact"><strong>${Math.max(1, Math.ceil(elapsed))}s</strong><span>生存時間</span></div><div class="fact"><strong>${enemies.filter(e => !e.alive).length}</strong><span>撃破数</span></div><div class="fact"><strong>${zone.phase}</strong><span>到達フェーズ</span></div></div><button class="start-button" id="restartButton">もう一度プレイ　↻</button><small>WASD / 矢印キーで移動 ・ マウスで照準 ・ クリックで射撃</small></section>`;
+        overlay.style.display = 'grid';
+        document.getElementById('restartButton').addEventListener('click', startGame);
+      }
+
+      function startGame() {
+        makeWorld();
+        updateBars();
+        overlay.style.display = 'none';
+        running = true;
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+
+      function loop(now) {
+        if (!running) return;
+        const dt = Math.min((now - lastTime) / 1000, .04);
+        lastTime = now;
+        update(dt);
+        render();
+        if (running) requestAnimationFrame(loop);
+      }
+
+      canvas.addEventListener('pointermove', event => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = event.clientX - rect.left;
+        pointer.y = event.clientY - rect.top;
+      });
+      canvas.addEventListener('pointerdown', event => { if (event.button === 0) pointer.down = true; });
+      window.addEventListener('pointerup', () => { pointer.down = false; });
+      window.addEventListener('keydown', event => {
+        const key = event.key.toLowerCase();
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault();
+        keys.add(key);
+      });
+      window.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
+      window.addEventListener('blur', () => { keys.clear(); pointer.down = false; });
+      window.addEventListener('resize', resize);
+      startButton.addEventListener('click', startGame);
+
+      resize();
+      makeWorld();
+      updateBars();
+      render();
+    })();
+  </script>
+</body>
+</html>
