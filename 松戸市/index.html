@@ -65,10 +65,6 @@
       transition: color .2s;
     }
     .main-nav a:hover { color: var(--green); }
-    .main-nav .official-link {
-      padding: 11px 16px; border: 1px solid #cdd8cd; border-radius: 3px;
-      color: var(--green-dark);
-    }
     .menu-toggle {
       display: none; width: 42px; height: 42px; border: 1px solid var(--line);
       background: transparent; color: var(--ink); cursor: pointer; border-radius: 2px;
@@ -122,7 +118,21 @@
     .text-link span { font-size: 15px; transition: transform .2s; }
     .text-link:hover span { transform: translateX(4px); }
     .hero-art { min-width: 0; margin: -5px -25px -10px -8px; }
-    .hero-art svg { display: block; width: 100%; height: auto; max-height: 490px; }
+    .photo-placeholder {
+      position: relative; display: grid; place-items: center; overflow: hidden;
+      border: 1px solid rgba(55, 101, 82, .15); background-color: #e6e9dc;
+      background-image: linear-gradient(145deg, rgba(255,255,255,.32), transparent 58%),
+        repeating-linear-gradient(135deg, transparent 0 18px, rgba(55,101,82,.035) 18px 19px);
+      color: #647568; text-align: center;
+    }
+    .photo-placeholder::before, .photo-placeholder::after {
+      content: ""; position: absolute; width: 20px; height: 20px;
+      border-color: rgba(55,101,82,.36); border-style: solid;
+    }
+    .photo-placeholder::before { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+    .photo-placeholder::after { right: 12px; bottom: 12px; border-width: 0 1px 1px 0; }
+    .photo-placeholder span { padding: 10px 14px; font-size: 11px; letter-spacing: .08em; }
+    .hero-photo { width: 100%; max-height: 490px; aspect-ratio: 630 / 438; }
     .hero-caption {
       position: absolute; right: 4px; bottom: 14px; color: #677a6c;
       font-size: 9px; letter-spacing: .16em;
@@ -156,47 +166,26 @@
     .spot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; }
     .spot-card {
       min-width: 0; overflow: hidden; background: var(--white);
-      border: 1px solid rgba(32, 53, 47, .07); transition: transform .25s, box-shadow .25s;
+      border: 1px solid rgba(32, 53, 47, .07); color: inherit; text-decoration: none;
+      transition: transform .25s, box-shadow .25s;
     }
     .spot-card:hover { transform: translateY(-5px); box-shadow: 0 16px 35px rgba(31, 57, 43, .09); }
-    .spot-art { height: 180px; position: relative; overflow: hidden; display: grid; place-items: center; }
-    .spot-art::after {
-      content: ""; position: absolute; inset: auto -15% -50% -15%; height: 80%;
-      background: rgba(255,255,255,.13); border-radius: 50%;
-    }
-    .spot-art svg { width: 100%; height: 100%; position: relative; z-index: 1; }
-    .art-toden { background: linear-gradient(155deg, #e6dcc0, #bdc9a7); }
-    .art-yagiri { background: linear-gradient(155deg, #d3e2d9, #83b3a5); }
-    .art-hondoji { background: linear-gradient(155deg, #e9c2b0, #b88177); }
-    .art-mori { background: linear-gradient(155deg, #d7e5b8, #78986e); }
-    .spot-number {
-      position: absolute; z-index: 2; left: 13px; top: 12px; color: rgba(32,53,47,.65);
-      font: 600 10px Georgia, serif; letter-spacing: .12em;
-    }
+    .spot-photo { height: 180px; margin: 0; }
     .spot-info { padding: 18px 17px 19px; }
     .spot-area { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .13em; }
     .spot-info h3 { margin: 8px 0 7px; font: 600 17px var(--serif); letter-spacing: .04em; }
     .spot-info p { min-height: 43px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.9; }
-    .spot-link {
-      display: inline-flex; align-items: center; gap: 7px; margin-top: 15px;
-      color: var(--green); font-size: 10px; font-weight: 700; text-decoration: none;
-    }
-    .spot-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-
     .life-section { background: #edf0e8; }
     .life-layout { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; gap: 70px; }
     .life-copy p { margin: 18px 0 25px; color: #68786d; font-size: 12px; line-height: 2.1; }
     .life-links { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
-    .life-link {
-      min-height: 94px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    .life-card {
+      min-height: 94px; display: flex; align-items: center; gap: 12px;
       padding: 17px; background: rgba(255,254,250,.8); border: 1px solid rgba(32,53,47,.07);
-      text-decoration: none; transition: border-color .2s, transform .2s;
     }
-    .life-link:hover { border-color: #9db8a2; transform: translateY(-2px); }
-    .life-link span { display: grid; gap: 6px; }
-    .life-link strong { font: 600 14px var(--serif); }
-    .life-link small { color: var(--muted); font-size: 9px; }
-    .life-link i { color: var(--green); font-style: normal; }
+    .life-card span { display: grid; gap: 6px; }
+    .life-card strong { font: 600 14px var(--serif); }
+    .life-card small { color: var(--muted); font-size: 9px; line-height: 1.7; }
 
     .season-section { padding: 94px 0; }
     .season-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -219,16 +208,6 @@
       font: 500 70px var(--serif); line-height: 1;
     }
 
-    .official-section { padding: 0 0 92px; }
-    .official-panel {
-      display: flex; align-items: center; justify-content: space-between; gap: 24px;
-      padding: 34px 40px; background: #eae8dd; border: 1px solid #e1dfd3;
-    }
-    .official-panel span { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .17em; }
-    .official-panel h2 { margin: 9px 0 0; font: 500 20px var(--serif); letter-spacing: .04em; }
-    .official-panel p { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.8; }
-    .official-button { flex-shrink: 0; }
-
     .site-footer { padding: 33px 0 27px; background: #203e33; color: #e6ece2; }
     .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
     .footer-brand .brand-mark { background: var(--lime); color: var(--green-dark); }
@@ -240,6 +219,24 @@
       display: flex; justify-content: space-between; gap: 15px; margin-top: 28px; padding-top: 17px;
       border-top: 1px solid rgba(255,255,255,.15); color: #b7c7ba; font-size: 9px; letter-spacing: .04em;
     }
+    .quiz-section { padding: 86px 0; background: #edf0e8; }
+    .quiz-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 28px; }
+    .quiz-question {
+      min-width: 0; margin: 0; padding: 20px; border: 1px solid rgba(32,53,47,.1);
+      background: var(--white);
+    }
+    .quiz-question legend { padding: 0; font: 600 15px/1.7 var(--serif); }
+    .quiz-number { display: block; margin-bottom: 8px; color: var(--green); font: 700 10px var(--sans); letter-spacing: .14em; }
+    .quiz-option {
+      display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; padding: 10px;
+      border: 1px solid var(--line); color: #58675e; font-size: 11px; line-height: 1.7;
+      cursor: pointer; transition: border-color .2s, background .2s;
+    }
+    .quiz-option:has(input:checked) { border-color: #86a48e; background: #f0f4e9; }
+    .quiz-option input { margin-top: 3px; accent-color: var(--green); }
+    .quiz-submit { margin-top: 20px; cursor: pointer; }
+    .quiz-result { min-height: 1.8em; margin: 15px 0 0; color: var(--green-dark); font-size: 13px; font-weight: 700; }
+    .quiz-form > div { grid-column: 1 / -1; }
 
     @media (max-width: 900px) {
       .hero { min-height: 540px; }
@@ -247,8 +244,9 @@
       .hero h1 { font-size: clamp(39px, 6vw, 57px); }
       .intro-inner { align-items: flex-start; flex-direction: column; gap: 13px; padding-block: 22px; }
       .spot-grid { grid-template-columns: repeat(2, 1fr); }
-      .spot-art { height: 200px; }
+      .spot-photo { height: 200px; }
       .life-layout { gap: 35px; }
+      .quiz-form { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       html { scroll-padding-top: 70px; }
@@ -265,7 +263,6 @@
       }
       .main-nav.is-open { display: flex; }
       .main-nav a { padding: 14px 5px; border-bottom: 1px solid var(--line); }
-      .main-nav .official-link { margin-top: 10px; padding: 12px; border: 1px solid #cdd8cd; text-align: center; }
       .hero { min-height: auto; }
       .hero-inner {
         width: calc(100% - 40px); grid-template-columns: 1fr; gap: 0; padding: 53px 0 34px;
@@ -285,24 +282,20 @@
       .section-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 24px; }
       .section-note { font-size: 10px; }
       .spot-grid { gap: 10px; }
-      .spot-art { height: 130px; }
+      .spot-photo { height: 130px; }
       .spot-info { padding: 13px 12px 15px; }
       .spot-info h3 { font-size: 14px; }
       .spot-info p { min-height: 57px; font-size: 9px; }
-      .spot-link { margin-top: 12px; font-size: 9px; }
       .life-layout { grid-template-columns: 1fr; gap: 25px; }
       .life-copy p { margin: 12px 0 18px; font-size: 11px; }
       .life-links { gap: 8px; }
-      .life-link { min-height: 82px; padding: 12px; }
-      .life-link strong { font-size: 12px; }
-      .life-link small { font-size: 8px; }
+      .life-card { min-height: 82px; padding: 12px; }
+      .life-card strong { font-size: 12px; }
+      .life-card small { font-size: 8px; }
       .season-section { padding: 66px 0; }
       .season-grid { grid-template-columns: 1fr; gap: 10px; }
       .season-card { min-height: 166px; padding: 20px; }
       .season-mark { right: 36px; top: 31px; font-size: 62px; }
-      .official-section { padding-bottom: 65px; }
-      .official-panel { align-items: flex-start; flex-direction: column; padding: 24px 20px; }
-      .official-panel h2 { font-size: 18px; }
       .footer-top { align-items: flex-start; flex-direction: column; }
       .footer-links { gap: 13px 20px; }
       .copyright { flex-direction: column; gap: 7px; }
@@ -332,7 +325,7 @@
         <a href="#discover">松戸を知る</a>
         <a href="#life">暮らしのこと</a>
         <a href="#season">季節を楽しむ</a>
-        <a class="official-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">松戸市公式サイト ↗</a>
+        <a href="#quiz">松戸クイズ</a>
       </nav>
     </div>
   </header>
@@ -344,9 +337,9 @@
           <div class="eyebrow">CHIBA · MATSUDO</div>
           <h1 id="heroTitle">近くに、緑。<br><span>近くに、東京。</span></h1>
           <p class="hero-description">
-            江戸川の風が吹く、千葉県松戸市。<br>
-            まちのにぎわいと、ほっとする自然が<br>
-            すぐそばにある暮らしを見つけてみませんか。
+            朝の通りを歩いて、川辺でひと休み。<br>
+            松戸には、いつもの一日に小さな発見が<br>
+            あります。あなたらしい楽しみ方をどうぞ。
           </p>
           <div class="hero-actions">
             <a class="button" href="#discover">松戸の見どころ <span aria-hidden="true">→</span></a>
@@ -354,54 +347,9 @@
           </div>
         </div>
         <div class="hero-art">
-          <svg viewBox="0 0 700 500" role="img" aria-labelledby="landscapeTitle">
-            <title id="landscapeTitle">川と緑に囲まれた松戸のまちのイメージイラスト</title>
-            <defs>
-              <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#b5d3c3"/>
-                <stop offset="1" stop-color="#7fae9e"/>
-              </linearGradient>
-              <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#98ad7e"/>
-                <stop offset="1" stop-color="#587960"/>
-              </linearGradient>
-              <clipPath id="scene"><rect x="35" y="23" width="630" height="438" rx="4"/></clipPath>
-            </defs>
-            <g clip-path="url(#scene)">
-              <rect x="35" y="23" width="630" height="438" fill="#e7e5d6"/>
-              <circle cx="509" cy="111" r="48" fill="#eacb8f" opacity=".8"/>
-              <path d="M20 281Q146 186 264 266T510 242Q595 223 690 278V475H20Z" fill="#b9c9a0"/>
-              <path d="M12 334Q147 229 283 312T512 290Q603 265 698 324V485H12Z" fill="url(#hill)"/>
-              <path d="M495 35Q450 118 496 176T486 290Q466 355 540 469H670V35Z" fill="url(#river)"/>
-              <path d="M507 35Q470 119 516 176T509 291Q492 359 558 469" fill="none" stroke="#e4eee0" stroke-width="3" opacity=".62"/>
-              <path d="M40 378Q143 326 236 361T406 360" fill="none" stroke="#e5d8b7" stroke-width="7" opacity=".9"/>
-              <path d="M31 386Q152 337 242 373T422 370" fill="none" stroke="#fff9e8" stroke-width="2" opacity=".8"/>
-              <g fill="#385a48">
-                <circle cx="112" cy="264" r="35"/><circle cx="146" cy="265" r="31"/><circle cx="129" cy="236" r="31"/>
-                <circle cx="225" cy="296" r="37"/><circle cx="260" cy="297" r="30"/><circle cx="244" cy="268" r="31"/>
-                <circle cx="342" cy="259" r="36"/><circle cx="376" cy="261" r="29"/><circle cx="361" cy="233" r="30"/>
-              </g>
-              <g fill="#78946b">
-                <circle cx="111" cy="250" r="22"/><circle cx="142" cy="250" r="19"/><circle cx="130" cy="226" r="20"/>
-                <circle cx="225" cy="280" r="23"/><circle cx="257" cy="282" r="19"/><circle cx="244" cy="258" r="20"/>
-                <circle cx="342" cy="245" r="22"/><circle cx="372" cy="246" r="18"/><circle cx="360" cy="221" r="20"/>
-              </g>
-              <g>
-                <path d="M96 334V301h46v33" fill="#f3e8d2"/><path d="m89 303 30-22 31 22" fill="#a96f58"/>
-                <path d="M294 325v-39h55v39" fill="#eee7d7"/><path d="m285 288 37-30 37 30" fill="#7b6451"/>
-                <rect x="311" y="301" width="12" height="24" fill="#8d9c79"/><rect x="329" y="300" width="12" height="11" fill="#aec5b1"/>
-                <path d="M406 328v-28h41v28" fill="#f5ecd9"/><path d="m399 302 28-21 28 21" fill="#a8725b"/>
-              </g>
-              <g fill="#e6d4a9" opacity=".85">
-                <circle cx="74" cy="192" r="3"/><circle cx="183" cy="155" r="2"/><circle cx="291" cy="179" r="3"/>
-                <circle cx="417" cy="137" r="2"/><circle cx="574" cy="210" r="3"/><circle cx="557" cy="365" r="2"/>
-              </g>
-              <path d="M35 431Q173 393 282 421T513 411Q595 399 665 420V461H35Z" fill="#456951" opacity=".84"/>
-              <path d="M55 445Q153 421 254 441T455 435" fill="none" stroke="#cdd8b2" stroke-width="2" opacity=".65"/>
-            </g>
-            <rect x="35.5" y="23.5" width="629" height="437" rx="4" fill="none" stroke="#fffdf5" stroke-width="2"/>
-            <path d="M44 38h38M44 38v38M656 446h-38M656 446v-38" fill="none" stroke="#fffdf5" stroke-width="2"/>
-          </svg>
+          <div class="photo-placeholder hero-photo" role="img" aria-label="松戸の風景写真をあとで追加">
+            <span>松戸の風景写真をここに追加</span>
+          </div>
           <span class="hero-caption">RIVER · GREEN · EVERYDAY</span>
         </div>
       </div>
@@ -425,112 +373,41 @@
             <div class="section-kicker">A LITTLE DISCOVERY</div>
             <h2 class="section-title" id="discoverTitle">松戸を、歩いてみる。</h2>
           </div>
-          <p class="section-note">歴史にふれたり、自然の中で深呼吸したり。<br>気になる場所から、まちを巡ってみませんか。</p>
+          <p class="section-note">気になる路地を曲がってみる。少し歩いて景色を眺める。<br>松戸で見つけたくなる、四つの寄り道をご紹介。</p>
         </div>
         <div class="spot-grid">
-          <article class="spot-card">
-            <div class="spot-art art-toden">
-              <span class="spot-number">01 / HISTORY</span>
-              <svg viewBox="0 0 300 180" aria-hidden="true">
-                <path d="M0 139Q85 118 159 137T300 128V180H0Z" fill="#a9b393"/>
-                <path d="M41 128V81h217v47" fill="#f1e5c9"/>
-                <path d="m28 83 120-47 124 47" fill="#705846"/>
-                <path d="m47 79 101-39 105 39" fill="#897258"/>
-                <path d="M65 91h24v36H65zm38 0h24v36h-24zm43 0h24v36h-24zm40 0h24v36h-24z" fill="#849582"/>
-                <path d="M31 129h235v7H31z" fill="#82684e"/>
-                <path d="M222 63q12-20 23 0v15h-23z" fill="#758d68"/>
-                <circle cx="222" cy="58" r="18" fill="#8da17b"/><circle cx="249" cy="54" r="23" fill="#91a27f"/>
-                <path d="M0 151q52-22 94 0t92-2q54-23 114 0" fill="none" stroke="#e4d7b8" stroke-width="3"/>
-              </svg>
-            </div>
+          <a class="spot-card" href="toden.html">
+            <div class="photo-placeholder spot-photo" role="img" aria-label="戸定邸の写真をあとで追加"><span>戸定邸の写真をここに追加</span></div>
             <div class="spot-info">
               <div class="spot-area">松戸エリア</div>
               <h3>戸定邸</h3>
-              <p>水戸徳川家ゆかりの邸宅で、明治の歴史と庭園の趣にふれる。</p>
-              <a class="spot-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">市の公式情報へ <span aria-hidden="true">↗</span></a>
+              <p>静かな庭を眺めていると、時の流れが少しゆっくりになるよう。歴史ある邸宅で、松戸の別の表情に出会えます。</p>
             </div>
-          </article>
-          <article class="spot-card">
-            <div class="spot-art art-yagiri">
-              <span class="spot-number">02 / RIVERSIDE</span>
-              <svg viewBox="0 0 300 180" aria-hidden="true">
-                <path d="M0 30q65 25 139 4t161 9v137H0Z" fill="#c7d7b7"/>
-                <path d="M0 100q63-25 128 1t172-3v82H0Z" fill="#80b1a3"/>
-                <path d="M0 117q68-24 132 2t168-3" fill="none" stroke="#dce8d8" stroke-width="3"/>
-                <path d="M0 146q78-18 155 2t145-5" fill="none" stroke="#dce8d8" stroke-width="2" opacity=".8"/>
-                <path d="M63 104q8-30 31-31h78q20 2 32 31z" fill="#7a5943"/>
-                <path d="M57 104h155v8H57z" fill="#654b39"/>
-                <path d="M91 80V52h86v28" fill="#a36e4d"/>
-                <path d="m84 54 49-30 52 30" fill="#69513f"/>
-                <path d="M115 58v20m24-20v20m23-20v20" stroke="#e1cfaa" stroke-width="3"/>
-                <path d="M229 97V67h5v30" fill="#765c48"/><path d="M217 68q14-26 30 0z" fill="#668163"/>
-                <path d="M246 98V72h4v26" fill="#765c48"/><path d="M237 73q12-22 23 0z" fill="#718a68"/>
-                <circle cx="261" cy="54" r="18" fill="#e8cb92" opacity=".8"/>
-              </svg>
-            </div>
+          </a>
+          <a class="spot-card" href="yagiri.html">
+            <div class="photo-placeholder spot-photo" role="img" aria-label="矢切の渡しの写真をあとで追加"><span>矢切の渡しの写真をここに追加</span></div>
             <div class="spot-info">
               <div class="spot-area">矢切エリア</div>
               <h3>矢切の渡し</h3>
-              <p>江戸川に残る渡し舟。水辺の風景と、のんびりした時間を楽しむ。</p>
-              <a class="spot-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">市の公式情報へ <span aria-hidden="true">↗</span></a>
+              <p>水面を渡る風を感じながら、川の向こうへ。舟の上から眺める景色は、歩いているときとはひと味違います。</p>
             </div>
-          </article>
-          <article class="spot-card">
-            <div class="spot-art art-hondoji">
-              <span class="spot-number">03 / SEASON</span>
-              <svg viewBox="0 0 300 180" aria-hidden="true">
-                <path d="M0 130q70-26 151-7t149-8v65H0z" fill="#819274"/>
-                <path d="M99 130V75h106v55" fill="#eadfc5"/>
-                <path d="M83 76h136l-13-12H97z" fill="#87634e"/>
-                <path d="m91 65 61-36 62 36" fill="#735542"/>
-                <path d="m104 62 48-27 49 27" fill="#8b6a52"/>
-                <path d="M135 88h34v42h-34z" fill="#906c4f"/>
-                <path d="M146 91h12v17h-12z" fill="#d9c7a6"/>
-                <path d="M109 87h17v18h-17zm70 0h17v18h-17z" fill="#9ba98f"/>
-                <path d="M149 30V15h5v15" fill="#735542"/>
-                <g fill="#d38c83">
-                  <circle cx="49" cy="101" r="8"/><circle cx="65" cy="111" r="7"/><circle cx="36" cy="118" r="7"/>
-                  <circle cx="250" cy="96" r="8"/><circle cx="267" cy="108" r="7"/><circle cx="239" cy="116" r="7"/>
-                </g>
-                <g fill="#f0c6b3"><circle cx="51" cy="97" r="4"/><circle cx="250" cy="92" r="4"/><circle cx="37" cy="114" r="4"/></g>
-                <path d="M0 152q49-16 95 2t98-1q55-19 107 0" fill="none" stroke="#c7c9a6" stroke-width="3"/>
-              </svg>
-            </div>
+          </a>
+          <a class="spot-card" href="hondoji.html">
+            <div class="photo-placeholder spot-photo" role="img" aria-label="本土寺の写真をあとで追加"><span>本土寺の写真をここに追加</span></div>
             <div class="spot-info">
               <div class="spot-area">平賀エリア</div>
               <h3>本土寺</h3>
-              <p>四季折々の花や木々が彩る、歴史ある寺院の境内を散策。</p>
-              <a class="spot-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">市の公式情報へ <span aria-hidden="true">↗</span></a>
+              <p>境内を歩けば、木立の静けさと季節の彩りが迎えてくれます。花の咲く頃も、緑の濃い季節も訪れたい場所です。</p>
             </div>
-          </article>
-          <article class="spot-card">
-            <div class="spot-art art-mori">
-              <span class="spot-number">04 / GREEN</span>
-              <svg viewBox="0 0 300 180" aria-hidden="true">
-                <path d="M0 113q49-29 98-5t107-5q51-27 95-1v78H0Z" fill="#9cac7c"/>
-                <path d="M0 145q58-18 117-1t103-4q47-16 80-3v43H0Z" fill="#69836a"/>
-                <path d="M0 100q70-15 136 1t164-6" fill="none" stroke="#e6e2bf" stroke-width="3"/>
-                <path d="M0 106q70-14 136 2t164-6" fill="none" stroke="#b8cba5" stroke-width="2"/>
-                <g fill="#45644c">
-                  <circle cx="61" cy="63" r="30"/><circle cx="91" cy="67" r="25"/><circle cx="77" cy="44" r="27"/>
-                  <circle cx="213" cy="61" r="30"/><circle cx="241" cy="64" r="25"/><circle cx="227" cy="41" r="28"/>
-                </g>
-                <g fill="#83a171">
-                  <circle cx="61" cy="52" r="20"/><circle cx="90" cy="57" r="17"/><circle cx="77" cy="39" r="18"/>
-                  <circle cx="213" cy="49" r="20"/><circle cx="239" cy="54" r="17"/><circle cx="227" cy="37" r="18"/>
-                </g>
-                <path d="M76 85v32m151-28v29" stroke="#725b42" stroke-width="7"/>
-                <path d="M114 131q38-19 78 0" fill="none" stroke="#e2d7b5" stroke-width="4" stroke-linecap="round"/>
-                <circle cx="149" cy="123" r="4" fill="#f3dfaf"/><circle cx="163" cy="120" r="4" fill="#f3dfaf"/>
-              </svg>
-            </div>
+          </a>
+          <a class="spot-card" href="forest.html">
+            <div class="photo-placeholder spot-photo" role="img" aria-label="21世紀の森と広場の写真をあとで追加"><span>21世紀の森と広場の写真をここに追加</span></div>
             <div class="spot-info">
               <div class="spot-area">千駄堀エリア</div>
               <h3>21世紀の森と広場</h3>
-              <p>広い芝生や自然観察を楽しめる、緑豊かな市立公園。</p>
-              <a class="spot-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">市の公式情報へ <span aria-hidden="true">↗</span></a>
+              <p>木々の間を歩いたり、広場で風に吹かれたり。思い思いの過ごし方が見つかる、緑いっぱいの場所です。</p>
             </div>
-          </article>
+          </a>
         </div>
       </div>
     </section>
@@ -538,24 +415,23 @@
     <section class="section life-section" id="life" aria-labelledby="lifeTitle">
       <div class="wrap life-layout">
         <div class="life-copy">
-          <div class="section-kicker">LIFE IN MATSUDO</div>
-          <h2 class="section-title" id="lifeTitle">暮らしのこと、<br>知りたいときに。</h2>
-          <p>引っ越しや子育て、毎日の手続き。市の最新情報や詳しい窓口案内は、松戸市公式サイトからご確認いただけます。</p>
-          <a class="text-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">松戸市公式サイトを見る <span aria-hidden="true">↗</span></a>
+          <div class="section-kicker">A DAY IN MATSUDO</div>
+          <h2 class="section-title" id="lifeTitle">松戸で過ごす、<br>いつもの一日。</h2>
+          <p>駅前で買い物をした帰りに、いつもと違う道を歩いてみる。緑に足を止めたり、川辺まで足をのばしたり。松戸には、暮らしのすぐそばに小さな寄り道があります。</p>
         </div>
-        <div class="life-links">
-          <a class="life-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">
-            <span><strong>引っ越し・手続き</strong><small>住所変更や各種手続きの案内</small></span><i aria-hidden="true">↗</i>
-          </a>
-          <a class="life-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">
-            <span><strong>子育て・教育</strong><small>子育て支援や教育に関する情報</small></span><i aria-hidden="true">↗</i>
-          </a>
-          <a class="life-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">
-            <span><strong>健康・福祉</strong><small>健康づくりや福祉のサービス</small></span><i aria-hidden="true">↗</i>
-          </a>
-          <a class="life-link" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">
-            <span><strong>施設・窓口</strong><small>市役所や公共施設の情報</small></span><i aria-hidden="true">↗</i>
-          </a>
+        <div class="life-links" aria-label="松戸での過ごし方">
+          <div class="life-card">
+            <span><strong>まちを歩く</strong><small>通りを歩けば、いつもと違うお店や景色に出会えるかも。</small></span>
+          </div>
+          <div class="life-card">
+            <span><strong>川辺でひと休み</strong><small>江戸川のそばまで足をのばして、空を見上げる時間。</small></span>
+          </div>
+          <div class="life-card">
+            <span><strong>緑の中で深呼吸</strong><small>公園の木々や季節の花を眺めて、気分をリフレッシュ。</small></span>
+          </div>
+          <div class="life-card">
+            <span><strong>歴史にふれる</strong><small>まちに残る建物や風景から、松戸の歩みを感じてみる。</small></span>
+          </div>
         </div>
       </div>
     </section>
@@ -567,22 +443,22 @@
             <div class="section-kicker">MATSUDO THROUGH THE YEAR</div>
             <h2 class="section-title" id="seasonTitle">季節を楽しむ。</h2>
           </div>
-          <p class="section-note">季節ごとに変わる景色を探しに、<br>いつもの道を少しだけ寄り道。</p>
+          <p class="section-note">同じ場所でも、季節が変われば違う景色。<br>その日だけの松戸を見つけに出かけよう。</p>
         </div>
         <div class="season-grid">
           <article class="season-card">
             <div class="season-copy">
               <span>FLOWERS &amp; HISTORY</span>
-              <h3>花の寺で、季節を感じる。</h3>
-              <p>本土寺をはじめ、まちの花や緑を訪ねる散策へ。</p>
+              <h3>花の色を探しながら、ひと歩き。</h3>
+              <p>足もとや木々のあいだに、今日だけの季節を見つけて。</p>
             </div>
             <span class="season-mark" aria-hidden="true">花</span>
           </article>
           <article class="season-card">
             <div class="season-copy">
               <span>RIVERSIDE &amp; PARK</span>
-              <h3>水辺と公園で、ひと休み。</h3>
-              <p>江戸川沿いや公園で、のびやかな時間を楽しむ。</p>
+              <h3>川の風に、深呼吸。</h3>
+              <p>水辺まで散歩して、いつもより少し遠くを眺めてみる。</p>
             </div>
             <span class="season-mark" aria-hidden="true">風</span>
           </article>
@@ -590,14 +466,35 @@
       </div>
     </section>
 
-    <section class="official-section" aria-label="松戸市公式情報">
-      <div class="wrap official-panel">
-        <div>
-          <span>OFFICIAL INFORMATION</span>
-          <h2>行政サービスや最新のお知らせはこちらから。</h2>
-          <p>本ページは松戸市の魅力を紹介する案内ページです。手続きや最新情報は公式サイトをご確認ください。</p>
-        </div>
-        <a class="button official-button" href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">松戸市公式サイト <span aria-hidden="true">↗</span></a>
+    <section class="quiz-section" id="quiz" aria-labelledby="quizTitle">
+      <div class="wrap">
+        <div class="section-kicker">A LITTLE QUIZ</div>
+        <h2 class="section-title" id="quizTitle">松戸の三択クイズ。</h2>
+        <p class="section-note">知っている場所も、知らない場所も。3問チャレンジ！</p>
+        <form class="quiz-form" id="quizForm">
+          <fieldset class="quiz-question">
+            <legend><span class="quiz-number">QUESTION 01</span>戸定邸は、どんな建物でしょう？</legend>
+            <label class="quiz-option"><input type="radio" name="q1" value="a" required> 水戸徳川家ゆかりの歴史ある邸宅</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="b"> 江戸川を渡るための橋</label>
+            <label class="quiz-option"><input type="radio" name="q1" value="c"> 大きな植物園</label>
+          </fieldset>
+          <fieldset class="quiz-question">
+            <legend><span class="quiz-number">QUESTION 02</span>矢切の渡しで川を渡るとき、乗るものは？</legend>
+            <label class="quiz-option"><input type="radio" name="q2" value="a" required> 路線バス</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="b"> 渡し舟</label>
+            <label class="quiz-option"><input type="radio" name="q2" value="c"> ロープウェイ</label>
+          </fieldset>
+          <fieldset class="quiz-question">
+            <legend><span class="quiz-number">QUESTION 03</span>21世紀の森と広場で楽しめるのは？</legend>
+            <label class="quiz-option"><input type="radio" name="q3" value="a" required> 緑の中の散歩や自然とのふれあい</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="b"> 海水浴</label>
+            <label class="quiz-option"><input type="radio" name="q3" value="c"> スキー</label>
+          </fieldset>
+          <div>
+            <button class="button quiz-submit" type="submit">答え合わせをする <span aria-hidden="true">→</span></button>
+            <p class="quiz-result" id="quizResult" aria-live="polite"></p>
+          </div>
+        </form>
       </div>
     </section>
   </main>
@@ -616,11 +513,11 @@
           <a href="#discover">松戸を知る</a>
           <a href="#life">暮らしのこと</a>
           <a href="#season">季節を楽しむ</a>
-          <a href="https://www.city.matsudo.chiba.jp/" target="_blank" rel="noopener noreferrer">松戸市公式サイト ↗</a>
+          <a href="#quiz">松戸クイズ</a>
         </nav>
       </div>
       <div class="copyright">
-        <span>千葉県松戸市の魅力と暮らしをご紹介する案内ページです。</span>
+        <span>近くに、緑。近くに、東京。松戸のまちの楽しみをお届けします。</span>
         <span>© まつど日和</span>
       </div>
     </div>
@@ -642,6 +539,17 @@
         menuToggle.setAttribute('aria-label', 'メニューを開く');
         mainNav.classList.remove('is-open');
       }
+    });
+
+    const quizForm = document.querySelector('#quizForm');
+    const quizResult = document.querySelector('#quizResult');
+    const answers = { q1: 'a', q2: 'b', q3: 'a' };
+
+    quizForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const response = new FormData(quizForm);
+      const score = Object.entries(answers).filter(([question, answer]) => response.get(question) === answer).length;
+      quizResult.textContent = `${score}問正解！${score === 3 ? '松戸マスターです。' : '松戸の見どころをもっと探してみよう。'}`;
     });
   </script>
 </body>
