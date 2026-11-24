@@ -118,6 +118,7 @@
     .text-link span { font-size: 15px; transition: transform .2s; }
     .text-link:hover span { transform: translateX(4px); }
     .hero-art { min-width: 0; margin: -5px -25px -10px -8px; }
+    .hero-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .photo-placeholder {
       position: relative; display: grid; place-items: center; overflow: hidden;
       border: 1px solid rgba(55, 101, 82, .15); background-color: #e6e9dc;
@@ -171,6 +172,7 @@
     }
     .spot-card:hover { transform: translateY(-5px); box-shadow: 0 16px 35px rgba(31, 57, 43, .09); }
     .spot-photo { height: 180px; margin: 0; }
+    .spot-card img.spot-photo { display: block; width: 100%; object-fit: cover; }
     .spot-info { padding: 18px 17px 19px; }
     .spot-area { color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .13em; }
     .spot-info h3 { margin: 8px 0 7px; font: 600 17px var(--serif); letter-spacing: .04em; }
@@ -347,9 +349,7 @@
           </div>
         </div>
         <div class="hero-art">
-          <div class="photo-placeholder hero-photo" role="img" aria-label="松戸の風景写真をあとで追加">
-            <span>松戸の風景写真をここに追加</span>
-          </div>
+          <img class="hero-photo" src="images/yagiri.jpg" alt="江戸川で運航中の矢切の渡し">
           <span class="hero-caption">RIVER · GREEN · EVERYDAY</span>
         </div>
       </div>
@@ -377,7 +377,7 @@
         </div>
         <div class="spot-grid">
           <a class="spot-card" href="toden.html">
-            <div class="photo-placeholder spot-photo" role="img" aria-label="戸定邸の写真をあとで追加"><span>戸定邸の写真をここに追加</span></div>
+            <img class="spot-photo" src="images/toden.jpg" alt="戸定邸の外観">
             <div class="spot-info">
               <div class="spot-area">松戸エリア</div>
               <h3>戸定邸</h3>
@@ -385,7 +385,7 @@
             </div>
           </a>
           <a class="spot-card" href="yagiri.html">
-            <div class="photo-placeholder spot-photo" role="img" aria-label="矢切の渡しの写真をあとで追加"><span>矢切の渡しの写真をここに追加</span></div>
+            <img class="spot-photo" src="images/yagiri.jpg" alt="矢切の渡しの乗船場と江戸川">
             <div class="spot-info">
               <div class="spot-area">矢切エリア</div>
               <h3>矢切の渡し</h3>
@@ -393,7 +393,7 @@
             </div>
           </a>
           <a class="spot-card" href="hondoji.html">
-            <div class="photo-placeholder spot-photo" role="img" aria-label="本土寺の写真をあとで追加"><span>本土寺の写真をここに追加</span></div>
+            <img class="spot-photo" src="images/hondoji.jpg" alt="紅葉と本土寺の建物">
             <div class="spot-info">
               <div class="spot-area">平賀エリア</div>
               <h3>本土寺</h3>
@@ -401,7 +401,7 @@
             </div>
           </a>
           <a class="spot-card" href="forest.html">
-            <div class="photo-placeholder spot-photo" role="img" aria-label="21世紀の森と広場の写真をあとで追加"><span>21世紀の森と広場の写真をここに追加</span></div>
+            <img class="spot-photo" src="images/forest.jpg" alt="21世紀の森と広場の広場と緑">
             <div class="spot-info">
               <div class="spot-area">千駄堀エリア</div>
               <h3>21世紀の森と広場</h3>
